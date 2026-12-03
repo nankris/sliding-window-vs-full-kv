@@ -1,0 +1,14 @@
+# Progress — sliding-window-vs-full-kv
+
+- 2026-11-10 16:43 IST: Confirmed llama.cpp b12230 Qwen3 loader ignores injected `qwen3.attention.sliding_window` (n_swa stays 0). No g++/cmake on the box to patch it. Protocol reframed as inference-time windowing vs full KV, with hypotheses written before quality runs.
+- A copied SWA-metadata GGUF exists at models/qwen3-0.6b-q8-swa512.gguf but is unused for inference until a loader honors it.
+- Next: llama-bench timing (2 threads), then needle quality.
+- 2026-11-10 16:47–16:50 IST: llama-bench full-KV prefill at 512/1024/2048/4096, 5 reps, 2 threads.
+- 2026-11-10 16:54 IST: First needle run stopped; seeds had collapsed to 3 unique documents. Archived. Builder fixed; 135 unique prompts rebuilt; rerun started against :8085.
+- 2026-11-10 17:00 IST: :8085 dropped mid-run. dmesg shows llama-server pid 266945 OOM-killed (anon-rss ~8.1 GiB). Item 20 got RemoteDisconnected; 116 later rows were connection errors incorrectly recorded as finished. Archived under results/archived_oom_crash/. Kept 19 valid depth-0 completions. Documented in issues-found/oom-server-crash.md. run_needles.py now skips error rows on resume and aborts instead of writing dead-server misses. Did not touch :8083 or :8084 (8084 came back under a new pid from the always-on job).
+- 2026-11-10 17:12 IST: Restarted :8085 only, pid 275257, -c 5120, q8 KV, 2 threads. Health 200. RSS ~1.7 GiB after load.
+- 2026-11-10 17:13 IST: Resumed needles (already=19). 
+- 2026-11-10 17:24 IST: 36/135 valid rows, 0 errors. Depth 0.0 complete: full 9/9, window 0/9, sink 9/9. Depth 0.25 underway (full 3/3 so far, window/sink 0). Full prefills now ~123–129 s (slower than the first batch's ~27 s). Server RSS ~3.3 GiB, ~4.8 GiB available. :8084 left alone.
+- 2026-11-10 17:43 IST: 60/135 valid rows, 0 errors. Depth 0.0 and 0.25 complete: full 9/9 and 9/9; window 0/9 and 0/9; sink 9/9 at start, 0/9 at 0.25. Depth 0.50 underway (full 2/2 so far). Full prefills ~128–132 s. Server RSS ~5.0 GiB; box available ~0.7 GiB because :8084 is also large (~6.5 GiB). :8083/:8084 left alone. Health 200.
+- 2026-11-10 17:57 IST: :8085 dropped again (OOM elsewhere; prompt cache had grown, RSS ~5.8 GiB). Runner aborted at item 76 without writing fake misses. 75 valid rows kept. Depth 0.0 and 0.25 complete; depth 0.50 at 7/9. Restarting :8085 only with --cache-ram 256. :8083/:8084 untouched.
+- 2026-11-10 19:00 IST: Quality run complete: 135 unique rows, 0 error rows. Full 9/9 at all five depths; window-512 0/9 at 0/25/50/75% and 9/9 at 99%; sink-64 9/9 at 0% and 99%, 0/9 at 25/50/75%. H1, H2, H3 all PROVEN (unanimous, CIs collapse to a point). Analysis, charts (including a separate verdicts table), blog/DRAFT.md, and blog/substack_paste.html written. This is prompt-construction windowing, not kernel SWA. :8085 stopped; :8083/:8084 not touched.
