@@ -1,0 +1,187 @@
+{
+  "n_rows": 135,
+  "seed": 20261110,
+  "n_boot": 10000,
+  "table": [
+    {
+      "arm": "full",
+      "depth": 0.0,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 52.76277777777778,
+      "mean_prompt_ms": 51290.04355555555
+    },
+    {
+      "arm": "full",
+      "depth": 0.25,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 127.44011111111111,
+      "mean_prompt_ms": 126585.71199999998
+    },
+    {
+      "arm": "full",
+      "depth": 0.5,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 108.49399999999999,
+      "mean_prompt_ms": 101795.45555555556
+    },
+    {
+      "arm": "full",
+      "depth": 0.75,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 182.56877777777777,
+      "mean_prompt_ms": 181482.49144444443
+    },
+    {
+      "arm": "full",
+      "depth": 0.99,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 136.28188888888886,
+      "mean_prompt_ms": 135380.35
+    },
+    {
+      "arm": "window-512",
+      "depth": 0.0,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 8,
+      "mean_wall_s": 2.891,
+      "mean_prompt_ms": 2324.6485555555555
+    },
+    {
+      "arm": "window-512",
+      "depth": 0.25,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 8,
+      "mean_wall_s": 2.2528888888888883,
+      "mean_prompt_ms": 1818.0711111111111
+    },
+    {
+      "arm": "window-512",
+      "depth": 0.5,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 8,
+      "mean_wall_s": 1.1574444444444445,
+      "mean_prompt_ms": 694.2316666666667
+    },
+    {
+      "arm": "window-512",
+      "depth": 0.75,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 8,
+      "mean_wall_s": 4.657777777777778,
+      "mean_prompt_ms": 3960.860111111111
+    },
+    {
+      "arm": "window-512",
+      "depth": 0.99,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 3.3517777777777784,
+      "mean_prompt_ms": 3004.5826666666662
+    },
+    {
+      "arm": "sink64-window-512",
+      "depth": 0.0,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 2.3483333333333336,
+      "mean_prompt_ms": 2079.791888888889
+    },
+    {
+      "arm": "sink64-window-512",
+      "depth": 0.25,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 5,
+      "mean_wall_s": 2.9026666666666667,
+      "mean_prompt_ms": 2763.4235555555556
+    },
+    {
+      "arm": "sink64-window-512",
+      "depth": 0.5,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 4,
+      "mean_wall_s": 6.182777777777777,
+      "mean_prompt_ms": 5541.0635555555555
+    },
+    {
+      "arm": "sink64-window-512",
+      "depth": 0.75,
+      "n": 9,
+      "hits": 0,
+      "acc": 0.0,
+      "unique_outputs": 6,
+      "mean_wall_s": 5.054555555555556,
+      "mean_prompt_ms": 4797.455444444445
+    },
+    {
+      "arm": "sink64-window-512",
+      "depth": 0.99,
+      "n": 9,
+      "hits": 9,
+      "acc": 1.0,
+      "unique_outputs": 3,
+      "mean_wall_s": 3.230888888888889,
+      "mean_prompt_ms": 2991.1325555555554
+    }
+  ],
+  "h1": {
+    "status": "PROVEN",
+    "diff_pp": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "full_acc": 1.0,
+    "window_acc": 0.0,
+    "n": 9
+  },
+  "h2": {
+    "status": "PROVEN",
+    "part_a_sink_minus_window_d0_pp": 100.0,
+    "part_a_lo": 100.0,
+    "part_a_hi": 100.0,
+    "part_b_sink_minus_window_d50_pp": 0.0,
+    "part_b_lo": 0.0,
+    "part_b_hi": 0.0,
+    "sink_d0": 1.0,
+    "window_d0": 0.0,
+    "n": 9
+  },
+  "h3": {
+    "status": "PROVEN",
+    "diff_pp": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "full_acc": 1.0,
+    "window_acc": 1.0,
+    "n": 9
+  }
+}

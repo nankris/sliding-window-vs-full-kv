@@ -1,0 +1,74 @@
+# Sliding window vs full KV cache on Qwen3-0.6B
+
+A CPU experiment compares full prompts with truncated prompts for retrieving a synthetic fact, alongside full-cache timing measurements.
+
+**Write-up:** *A 64-Token Sink Recovered the Start of a 4,096-Token Prompt on Qwen3-0.6B. The Middle Was Still Gone.* (draft, not yet published) on [Tech in General](https://nandigamharikrishna.substack.com).
+
+## Question
+
+What happens to retrieval when a full-attention model receives the whole prompt, only its recent tail, or a short prefix plus that tail? The window is constructed by truncating the input; this is not a sliding-window attention kernel or a measurement of its speed.
+
+## Setup
+
+The recorded run used a Qwen3-0.6B Q8 GGUF, greedy decoding with thinking disabled, and synthetic numbered filler containing a project code. The primary grid uses a target haystack length of 4,096 tokens, three seeds, three needle phrasings, and five insertion depths. The arms retain the full haystack, the last 512 tokens, or the first 64 plus the last 448 tokens. The question and chat wrapper are additional tokens. See [prompt metadata](data/needles_primary_meta.json) and [raw prompts](data/needles_primary.jsonl).
+
+The timing run used an Intel Xeon CPU, two threads, flash attention, and five repetitions; settings and raw samples are in [llama_bench_fullkv.json](results/llama_bench_fullkv.json). The quality server used a quantized KV cache; timing used f16 KV. The original GGUF's exact source and checksum were not recorded.
+
+## Results
+
+Exact-code hits per cell, from [needles_summary.json](results/needles_summary.json):
+
+| Arm | Depth 0% | 25% | 50% | 75% | 99% |
+|---|---:|---:|---:|---:|---:|
+| Full | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Last 512 | 0/9 | 0/9 | 0/9 | 0/9 | 9/9 |
+| Sink plus window | 9/9 | 0/9 | 0/9 | 0/9 | 9/9 |
+
+The full-cache prefill means in [llama_bench_fullkv.json](results/llama_bench_fullkv.json) are 449.2, 377.0, 257.6 and 197.2 tokens/s at prompt lengths of 512, 1,024, 2,048 and 4,096, respectively. These are full-attention measurements, not window-kernel speedups.
+
+The recorded decision rules compared paired bootstrap intervals against margins: full minus window at the start above 40 percentage points; sink minus window at the start above 40 and their middle difference within ±20; full minus window at the end within ±20. The summary reports all three rules met, with point intervals caused by unanimous outcomes. These are task-specific results, not general proofs.
+
+## Reproduce
+
+From a fresh clone, install Python dependencies in an environment of your choice:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/analyze_needles.py
+python scripts/charts.py
+```
+
+The last two commands are CPU-only and regenerate the summary and charts from committed results. They overwrite those generated files. The summary uses the last record for duplicate item keys; archived incomplete runs are excluded. No model or API is needed for analysis.
+
+To regenerate prompts, supply a locally available Hugging Face Qwen tokenizer directory (or an already cached `Qwen/Qwen3-0.6B` tokenizer); this overwrites the committed primary prompts:
+
+```sh
+TOKENIZER_PATH=/path/to/tokenizer python scripts/build_needles.py --primary
+```
+
+For new inference, separately obtain a compatible GGUF and llama.cpp build, start its `llama-server` locally with sufficient context and the desired cache settings, and then run:
+
+```sh
+LLAMA_URL=http://127.0.0.1:8085/v1/chat/completions \
+LLAMA_HEALTH=http://127.0.0.1:8085/health \
+NEEDLE_RESULTS=results/new_run.jsonl python scripts/run_needles.py
+```
+
+The runner resumes its chosen output file. Analysis reads `results/needles_primary.jsonl`; compare or substitute a new run in a scratch copy before analyzing. Inference needs the external server and model, but can run on CPU; no paid API is required. Timing requires a separate llama.cpp `llama-bench` run with the settings in the timing JSON. Exact replication requires the original model and software artifacts, whose full provenance was not recorded. The optional `inject_swa.py` needs the `gguf` package and operates on a separately supplied GGUF; it did not enable sliding-window attention in the tested loader.
+
+## Repository layout
+
+- `scripts/`: prompt construction, inference, analysis, charts, and the metadata experiment.
+- `data/`: synthetic prompts and metadata.
+- `results/`: raw and summarized results, timing samples, and excluded archived runs.
+- `charts/`: generated figures; `blog/`: write-up draft.
+
+## Licences
+
+Repository code is under the [MIT licence](LICENSE). The [Qwen3-0.6B model card](https://huggingface.co/Qwen/Qwen3-0.6B) states Apache-2.0 for the base model. The exact source and licence of the GGUF conversion used here have not been verified; check its distributor's card before use. The synthetic prompts were generated by this repository; no third-party dataset was used. Model weights, tokenizer files, and external tools are not redistributed.
+
+## Caveats
+
+This is prompt truncation on a full-attention model, not kernel sliding-window attention or a comparison with a model trained for it. The experiment covers one model and a synthetic retrieval task, with nine correlated seed-and-needle combinations per cell; unanimous outcomes make the bootstrap intervals collapse and do not establish population certainty. The wider length and window grid described in the builder was not run as the reported primary experiment. Quality timings were affected by shared system load, so use the separate full-cache benchmark for timing. An earlier prompt build reused seeds and an interrupted run recorded connection errors; both are archived and excluded. The original server died during collection and the run was resumed. Model provenance, exact server invocation, and the quantized GGUF licence remain incomplete; a kernel comparison remains unfinished.
